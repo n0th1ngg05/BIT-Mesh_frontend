@@ -1,4 +1,4 @@
-import { useCallback, useSyncExternalStore } from 'react';
+import { createContext, useCallback, useContext, useSyncExternalStore } from 'react';
 import { tokenStore } from './auth';
 
 /** Master 11.4 / plan task 5: `{"type":"snapshot"|"diff","section":"...","data":...}`.
@@ -89,6 +89,19 @@ export function useLiveFrom(store: LiveStore, section: string) {
 
 export const liveStore = createLiveStore({ getToken: () => tokenStore.get() });
 
+/** Sections read the store from context so tests can supply their own; the default is the app's shared store. */
+export const LiveStoreContext = createContext<LiveStore>(liveStore);
+
+export function useLiveStore(): LiveStore {
+  return useContext(LiveStoreContext);
+}
+
 export function useLive(section: string) {
-  return useLiveFrom(liveStore, section);
+  return useLiveFrom(useLiveStore(), section);
+}
+
+/** The latest document of a section (snapshot and diff are both whole documents, OPEN-083), or null before the first one. */
+export function useLiveData<T>(section: string): T | null {
+  const { message } = useLive(section);
+  return message ? (message.data as T) : null;
 }

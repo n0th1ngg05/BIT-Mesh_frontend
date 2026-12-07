@@ -65,4 +65,13 @@ describe('App', () => {
     await userEvent.click(screen.getByRole('button', { name: /connect/i }));
     expect(await screen.findByText(/not available in production/i)).toBeInTheDocument();
   });
+
+  it('shows the live connection state and gives the sections the mode', async () => {
+    stubFetch(200, { mode: 'testbench', nodes: 0, pools: 0, central_reachable: true, run_active: false });
+    window.location.hash = '#/pools-nodes';
+    render(<App />);
+    await userEvent.type(screen.getByLabelText(/token/i), 't');
+    await userEvent.click(screen.getByRole('button', { name: /connect/i }));
+    expect(await screen.findByText(/^Live: /)).toBeInTheDocument();
+  });
 });

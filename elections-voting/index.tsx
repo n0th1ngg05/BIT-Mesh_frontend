@@ -1,9 +1,60 @@
-// Placeholder from task 6 (shell). The real section is task 7/8 and needs the response shapes of docs/reference/dashboard.md [OPEN-082].
+import { Addr, NotProvided, Panel, Time, Waiting } from '../shared/Parts';
+import { plural } from '../shared/format';
+import { useLiveData } from '../shared/live';
+import type { LiveElection, LiveTx } from '../shared/types';
+import { short } from '../shared/format';
+
+function verdict(t: LiveTx): string {
+  return t.approved === null ? 'votes only so far' : t.approved ? 'approved' : 'rejected';
+}
+
 export default function ElectionsVoting() {
+  const elections = useLiveData<LiveElection[]>('elections');
+  const txs = useLiveData<LiveTx[]>('transactions');
   return (
     <section>
-      <h1>Elections & voting</h1>
-      <p>Not built yet.</p>
+      <h1>Elections &amp; voting</h1>
+      <Panel title="Elections">
+        {!elections ? <Waiting what="elections" /> : elections.length === 0 ? <p>No elections yet.</p> : (
+          <table>
+            <thead><tr><th>Pool</th><th>Time</th><th>Validators</th><th>Relayers</th><th>Agreement</th></tr></thead>
+            <tbody>
+              {elections.map((e) => (
+                <tr key={`${e.pool_id}-${e.time_ms}`}>
+                  <td><Addr value={e.pool_id} /></td>
+                  <td><Time ms={e.time_ms} /></td>
+                  <td>
+                    <span>{plural(e.validators.length, 'validator')}</span>
+                    <ul>{e.validators.map((v) => <li key={v}><Addr value={v} /></li>)}</ul>
+                  </td>
+                  <td>
+                    <span>{plural(e.relayers.length, 'relayer')}</span>
+                    <ul>{e.relayers.map((v) => <li key={v}><Addr value={v} /></li>)}</ul>
+                  </td>
+                  <td>reported by {plural(e.reported_by, 'node')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        <NotProvided>Scores and ballot agreement are not provided by the service; only how many nodes reported the same result is shown [OPEN-087].</NotProvided>
+      </Panel>
+      <Panel title="Votes per transaction">
+        {!txs ? <Waiting what="transactions" /> : txs.length === 0 ? <p>No transactions yet.</p> : txs.map((t) => (
+          <div key={t.tx_id} role="group" aria-label={`Transaction ${short(t.tx_id)}`} className="tx-votes">
+            <h3><Addr value={t.tx_id} /></h3>
+            <p><span>{verdict(t)}</span>{t.approved !== null ? <> <span>{t.yes ?? 0} yes / {t.no ?? 0} no</span></> : null}</p>
+            {t.reason ? <p>Reason: {t.reason}</p> : null}
+            {t.votes.length > 0 ? (
+              <ul>
+                {t.votes.map((v) => (
+                  <li key={`${v.node}-${v.time_ms}`}><Addr value={v.node} /> <span>{v.approve ? 'approve' : 'reject'}</span></li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        ))}
+      </Panel>
     </section>
   );
 }

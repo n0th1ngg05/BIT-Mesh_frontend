@@ -3,6 +3,8 @@ import { api, ApiError } from './api';
 import { TokenScreen, tokenStore } from './auth';
 import { Layout, SECTIONS, type SectionId } from './layout';
 import { liveStore } from './live';
+import { LiveStatus } from './LiveStatus';
+import { ModeContext } from './status';
 import type { DashboardStatus } from './types';
 import PoolsNodes from '../pools-nodes';
 import ElectionsVoting from '../elections-voting';
@@ -71,8 +73,11 @@ export function App() {
   const Page = PAGES[section];
   const blocked = section === 'simulation' && status.mode === 'production';
   return (
-    <Layout mode={status.mode} section={section}>
-      {blocked ? <p>The Simulation section is not available in production.</p> : <Page />}
-    </Layout>
+    <ModeContext.Provider value={status.mode}>
+      <Layout mode={status.mode} section={section}>
+        <LiveStatus />
+        {blocked ? <p>The Simulation section is not available in production.</p> : <Page />}
+      </Layout>
+    </ModeContext.Provider>
   );
 }
