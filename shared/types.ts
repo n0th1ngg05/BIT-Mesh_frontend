@@ -22,10 +22,11 @@ export interface LivePool {
   pool_id: string; formed_ms: number; active: boolean; size: number; members: string[]; primary: string | null;
   backups: string[]; validators: string[]; relayers: string[]; last_height: number | null;
 }
-export interface LiveElection { pool_id: string; time_ms: number; validators: string[]; relayers: string[]; reported_by: number }
+/** `validators` and `relayers` are COUNTS in the real service output (the address lists are on the pool), OPEN-091. */
+export interface LiveElection { pool_id: string; time_ms: number; validators: number; relayers: number; reported_by: number }
 export interface LiveVote { node: string; approve: boolean; time_ms: number }
 export interface LiveTx {
-  tx_id: string; approved: boolean | null; reason: string | null; latency_ms: number | null; yes: number | null; no: number | null;
+  tx_id: string; approved: boolean | null; reason: number | null; /* reason code 0-12, master 6.4, OPEN-090 */ latency_ms: number | null; yes: number | null; no: number | null;
   decided_ms: number | null; pool_id: string | null; decided_by: string[]; votes: LiveVote[];
 }
 export interface LiveSync {

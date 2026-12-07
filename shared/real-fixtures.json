@@ -1,0 +1,134 @@
+{
+ "captured": "2026-12-08 from python -m dashboard.app (testbench) after POST /api/telemetry with contracts/test-vectors/telemetry-samples.json; no central, no launcher",
+ "live": {
+  "status": {
+   "mode": "testbench",
+   "nodes": 1,
+   "pools": 1,
+   "central_reachable": false,
+   "run_active": true
+  },
+  "nodes": [
+   {
+    "node": "0xabababababababababababababababababababab",
+    "mode": "POOLED",
+    "roles": [
+     "validator"
+    ],
+    "pool_id": "0xcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+    "central_reachable": false,
+    "peers": 11,
+    "battery_pct": 83,
+    "bytes_sent": 123456,
+    "bytes_received": 654321,
+    "last_event_ms": 1700000000000,
+    "last_seen_ms": 1796676250529,
+    "status": "left"
+   }
+  ],
+  "pools": [
+   {
+    "pool_id": "0xcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+    "formed_ms": 1700000000000,
+    "active": true,
+    "size": 1,
+    "members": [
+     "0xabababababababababababababababababababab"
+    ],
+    "primary": null,
+    "backups": [],
+    "validators": [
+     "0xabababababababababababababababababababab"
+    ],
+    "relayers": [],
+    "last_height": 3
+   }
+  ],
+  "elections": [
+   {
+    "pool_id": "0xcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+    "time_ms": 1700000000000,
+    "validators": 4,
+    "relayers": 2,
+    "reported_by": 1
+   }
+  ],
+  "transactions": [
+   {
+    "tx_id": "0x1111111111111111111111111111111111111111111111111111111111111111",
+    "approved": true,
+    "reason": 0,
+    "latency_ms": 142.5,
+    "yes": 4,
+    "no": 0,
+    "decided_ms": 1700000000000,
+    "pool_id": "0xcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+    "decided_by": [
+     "0xabababababababababababababababababababab"
+    ],
+    "votes": [
+     {
+      "node": "0xabababababababababababababababababababab",
+      "approve": true,
+      "time_ms": 1700000000000
+     }
+    ]
+   }
+  ],
+  "sync": {
+   "pools": [
+    {
+     "pool_id": "0xcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+     "last_height": 3,
+     "last_block_decisions": 12,
+     "acked_height": 2,
+     "nodes": [
+      {
+       "node": "0xabababababababababababababababababababab",
+       "acked_height": 2,
+       "time_ms": 1700000000000
+      }
+     ]
+    }
+   ],
+   "interruptions": [
+    {
+     "node": "0xabababababababababababababababababababab",
+     "kind": "network_interruption",
+     "time_ms": 1700000000000
+    },
+    {
+     "node": "0xabababababababababababababababababababab",
+     "kind": "network_restored",
+     "time_ms": 1700000000000
+    }
+   ]
+  },
+  "suspicious": [
+   {
+    "node": "0xabababababababababababababababababababab",
+    "detail": "vote mismatch",
+    "time_ms": 1700000000000,
+    "pool_id": "0xcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+   }
+  ]
+ },
+ "central_status": {
+  "reachable": false,
+  "last_success_ms": null,
+  "checked_ms": 1796676250603,
+  "central_time_ms": null,
+  "error": "[Errno 111] Connection refused"
+ },
+ "conditions": {
+  "central_reachable": {
+   "*": true
+  },
+  "delay_ms": 0,
+  "jitter_ms": 0,
+  "loss_pct": 0,
+  "partitions": [],
+  "battery": {},
+  "offline_nodes": []
+ }
+}

@@ -17,7 +17,8 @@ describe('Transactions & sync', () => {
     expect(within(r1).getByText('2 / 1')).toBeInTheDocument();
     const r2 = screen.getByRole('row', { name: new RegExp(short(transactions[1].tx_id)) });
     expect(within(r2).getByText('rejected')).toBeInTheDocument();
-    expect(within(r2).getByText('insufficient balance')).toBeInTheDocument();
+    expect(within(r2).getByText('insufficient_balance')).toBeInTheDocument();
+    expect(within(r1).getByText('ok')).toBeInTheDocument();
     const r3 = screen.getByRole('row', { name: new RegExp(short(transactions[2].tx_id)) });
     expect(within(r3).getByText('undecided')).toBeInTheDocument();
   });

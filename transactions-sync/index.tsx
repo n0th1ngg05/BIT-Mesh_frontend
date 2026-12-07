@@ -1,6 +1,7 @@
 import { Addr, NotProvided, Panel, Time, Waiting } from '../shared/Parts';
 import { short } from '../shared/format';
 import { useLiveData } from '../shared/live';
+import { reasonText } from '../shared/reasons';
 import type { LiveSync, LiveTx } from '../shared/types';
 
 const state = (t: LiveTx) => (t.approved === null ? 'undecided' : t.approved ? 'approved' : 'rejected');
@@ -23,7 +24,7 @@ export default function TransactionsSync() {
                   <tr key={t.tx_id}>
                     <td><Addr value={t.tx_id} /></td>
                     <td>{state(t)}</td>
-                    <td>{t.reason ?? '—'}</td>
+                    <td>{reasonText(t.reason)}</td>
                     <td>{t.latency_ms === null ? '—' : `${t.latency_ms} ms`}</td>
                     <td>{t.yes === null || t.no === null ? '—' : `${t.yes} / ${t.no}`}</td>
                     <td><Time ms={t.decided_ms} /></td>

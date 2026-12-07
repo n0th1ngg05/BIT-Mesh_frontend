@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import ElectionsVoting from './index';
 import { renderSection, stubRoutes } from '../shared/test-utils';
-import { elections, transactions, addr, poolId } from '../shared/fixtures';
+import { elections, pools, transactions, addr, poolId } from '../shared/fixtures';
 import { short } from '../shared/format';
 
 beforeEach(() => { stubRoutes({}); });
@@ -11,11 +11,14 @@ describe('Elections & voting', () => {
   it('lists each election with its role list and how many nodes reported the same result', () => {
     const v = renderSection(<ElectionsVoting />);
     v.push('elections', elections);
+    v.push('pools', pools);
     const row = screen.getByRole('row', { name: new RegExp(short(poolId)) });
     expect(within(row).getByText('2 validators')).toBeInTheDocument();
     expect(within(row).getByText('1 relayer')).toBeInTheDocument();
     expect(within(row).getByText('reported by 3 nodes')).toBeInTheDocument();
+    // the address lists are the pool's current roles, not part of the election document
     expect(within(row).getByText(short(addr('a1')))).toBeInTheDocument();
+    expect(within(row).getByText(short(addr('b2')))).toBeInTheDocument();
   });
 
   it('states that scores and ballot agreement are not provided by the service', () => {
@@ -34,7 +37,7 @@ describe('Elections & voting', () => {
     expect(within(t1).getByText('reject')).toBeInTheDocument();
     const t2 = screen.getByRole('group', { name: new RegExp(short(transactions[1].tx_id)) });
     expect(within(t2).getByText('rejected')).toBeInTheDocument();
-    expect(within(t2).getByText(/insufficient balance/)).toBeInTheDocument();
+    expect(within(t2).getByText(/insufficient_balance/)).toBeInTheDocument();
   });
 
   it('marks a transaction that only has votes as undecided', () => {

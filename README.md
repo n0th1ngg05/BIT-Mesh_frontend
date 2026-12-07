@@ -1,12 +1,12 @@
 # BIT-Mesh Dashboard (Frontend)
 
 Monitoring, management and research-simulation dashboard for the BIT-Mesh team. It is **not** the user-facing mobile app.
-**Status:** phase 6 tasks 6 to 8 built and component-tested (72 tests). Not yet run together with a live testbench (central, launcher, dashboard). Stack: Node.js 20+, Vite, React, TypeScript, Vitest [P-36; OPEN-036 still open].
+**Status:** phase 6 tasks 6 to 8 built and component-tested (77 tests). Not yet run together with a live testbench (central, launcher, dashboard). Stack: Node.js 20+, Vite, React, TypeScript, Vitest [P-36; OPEN-036 still open].
 
 ## Install, run, test, build (from this folder)
 ```bash
 npm install
-npm test            # Vitest, 72 tests
+npm test            # Vitest, 77 tests
 npm run typecheck   # tsc --noEmit
 npm run build       # typecheck, then Vite production build into dist/
 npm run dev         # http://localhost:5173

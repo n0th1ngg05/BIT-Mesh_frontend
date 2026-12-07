@@ -16,15 +16,15 @@ export const pools: LivePool[] = [
 ];
 
 export const elections: LiveElection[] = [
-  { pool_id: poolId, time_ms: 1_700_000_001_000, validators: [addr('a1'), addr('b2')], relayers: [addr('c3')], reported_by: 3 },
+  { pool_id: poolId, time_ms: 1_700_000_001_000, validators: 2, relayers: 1, reported_by: 3 },
 ];
 
 export const transactions: LiveTx[] = [
-  { tx_id: txId('11'), approved: true, reason: null, latency_ms: 42, yes: 2, no: 1, decided_ms: 1_700_000_002_000, pool_id: poolId, decided_by: [addr('a1')], votes: [
+  { tx_id: txId('11'), approved: true, reason: 0, latency_ms: 42, yes: 2, no: 1, decided_ms: 1_700_000_002_000, pool_id: poolId, decided_by: [addr('a1')], votes: [
     { node: addr('a1'), approve: true, time_ms: 1_700_000_001_900 },
     { node: addr('b2'), approve: true, time_ms: 1_700_000_001_950 },
     { node: addr('c3'), approve: false, time_ms: 1_700_000_001_960 } ] },
-  { tx_id: txId('22'), approved: false, reason: 'insufficient balance', latency_ms: 80, yes: 0, no: 3, decided_ms: 1_700_000_003_000, pool_id: poolId, decided_by: [addr('a1')], votes: [] },
+  { tx_id: txId('22'), approved: false, reason: 6, latency_ms: 80, yes: 0, no: 3, decided_ms: 1_700_000_003_000, pool_id: poolId, decided_by: [addr('a1')], votes: [] },
   { tx_id: txId('33'), approved: null, reason: null, latency_ms: null, yes: null, no: null, decided_ms: null, pool_id: poolId, decided_by: [], votes: [{ node: addr('a1'), approve: true, time_ms: 1_700_000_004_000 }] },
 ];
 
