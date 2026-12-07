@@ -53,7 +53,11 @@ export default function SecurityAudit() {
   const central = useRest<CentralStatus>(failed ? '/api/central/status' : null);
   const unreachable = (audit.error?.status === 503 || reviews.error?.status === 503);
 
-  function refresh() { audit.reload(); reviews.reload(); }
+  function refresh() { audit.reload(); reviews.reload(); central.reload(); }
+  // Never claim "never" before central's status has actually been read.
+  const lastAnswer = central.data
+    ? (central.data.last_success_ms ? formatTime(central.data.last_success_ms) : 'never')
+    : central.error ? 'unknown' : 'loading…';
 
   return (
     <section>
@@ -61,7 +65,7 @@ export default function SecurityAudit() {
       <button type="button" onClick={refresh}>Refresh central data</button>
       {unreachable ? (
         <p role="status" className="central-down">
-          {`Central unreachable. Last answer from central: ${central.data?.last_success_ms ? formatTime(central.data.last_success_ms) : 'never'}`}
+          {`Central unreachable. Last answer from central: ${lastAnswer}`}
         </p>
       ) : null}
       {!unreachable && (audit.error || reviews.error) ? (

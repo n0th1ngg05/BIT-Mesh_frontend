@@ -1,12 +1,12 @@
 # BIT-Mesh Dashboard (Frontend)
 
 Monitoring, management and research-simulation dashboard for the BIT-Mesh team. It is **not** the user-facing mobile app.
-**Status:** phase 6 tasks 6 to 8 built and component-tested (77 tests). Not yet run together with a live testbench (central, launcher, dashboard). Stack: Node.js 20+, Vite, React, TypeScript, Vitest [P-36; OPEN-036 still open].
+**Status:** phase 6 tasks 6 to 8 built and component-tested (84 tests). Not yet run together with a live testbench (central, launcher, dashboard). Stack: Node.js 20+, Vite, React, TypeScript, Vitest [P-36; OPEN-036 still open].
 
 ## Install, run, test, build (from this folder)
 ```bash
 npm install
-npm test            # Vitest, 77 tests
+npm test            # Vitest, 84 tests
 npm run typecheck   # tsc --noEmit
 npm run build       # typecheck, then Vite production build into dist/
 npm run dev         # http://localhost:5173
@@ -28,7 +28,7 @@ npm run dev         # http://localhost:5173
 - Talks only to the dashboard service (`backend/dashboard/`).
 - Never edits balances, votes or transaction records; review decisions and credits are forwarded by the service to central.
 - Shows the current mode: a PRODUCTION banner, or "TESTBENCH — simulated" on every page. The Simulation section exists only in testbench.
-- Values changed by test overrides are labelled "(override)".
+- Simulated conditions in force are labelled "(override)" under System status; overrides from the configuration file are not visible in the UI (OPEN-092).
 - No library beyond React and the dev tooling named in OPEN-080 without asking.
 
 Project documents are in `backend/docs/` (`reference/frontend.md` for this app, `modules.md`, `architecture.md`, `open-items.md`).

@@ -57,6 +57,6 @@ describe('sections rendered from real service output', () => {
     const v = renderSection(<SystemStatus />); pushAll(v);
     expect(await screen.findByText(/central unreachable/i)).toBeInTheDocument();
     expect(screen.getByText('Mode: testbench')).toBeInTheDocument();
-    expect(await screen.findByText(/no overrides in force/i)).toBeInTheDocument();
+    expect(await screen.findByText(/no condition overrides in force/i)).toBeInTheDocument();
   });
 });

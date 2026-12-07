@@ -46,4 +46,17 @@ describe('Elections & voting', () => {
     const t3 = screen.getByRole('group', { name: new RegExp(short(transactions[2].tx_id)) });
     expect(within(t3).getByText('votes only so far')).toBeInTheDocument();
   });
+
+  it('shows two disagreeing results for the same pool and time without a duplicate-key warning', () => {
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const v = renderSection(<ElectionsVoting />);
+    v.push('elections', [
+      { pool_id: poolId, time_ms: 1_700_000_001_000, validators: 4, relayers: 2, reported_by: 1 },
+      { pool_id: poolId, time_ms: 1_700_000_001_000, validators: 3, relayers: 2, reported_by: 1 },
+    ]);
+    expect(screen.getByText('4 validators')).toBeInTheDocument();
+    expect(screen.getByText('3 validators')).toBeInTheDocument();
+    expect(err.mock.calls.some((c) => String(c[0]).includes('same key'))).toBe(false);
+    err.mockRestore();
+  });
 });

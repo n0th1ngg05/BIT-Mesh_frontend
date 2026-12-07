@@ -10,7 +10,11 @@ import type { CentralStatus, Conditions, DashboardStatus } from '../shared/types
 export function overrideLines(c: Conditions): string[] {
   const out: string[] = [];
   if (c.central_reachable['*'] === false) out.push('All nodes cannot reach central (override)');
-  for (const [k, v] of Object.entries(c.central_reachable)) if (k !== '*' && v === false) out.push(`Node ${k} cannot reach central (override)`);
+  for (const [k, v] of Object.entries(c.central_reachable)) {
+    if (k === '*') continue;
+    if (v === false) out.push(`Node ${k} cannot reach central (override)`);
+    else if (c.central_reachable['*'] === false) out.push(`Node ${k} can reach central (override)`);
+  }
   if (c.delay_ms > 0) out.push(`Delay ${c.delay_ms} ms (override)`);
   if (c.jitter_ms > 0) out.push(`Jitter ${c.jitter_ms} ms (override)`);
   if (c.loss_pct > 0) out.push(`Loss ${c.loss_pct}% (override)`);
@@ -44,6 +48,7 @@ export default function SystemStatus() {
             </p>
           )
         ) : central.error ? <p role="alert" className="error">Cannot read central status: {central.error.message}</p> : <p>Loading…</p>}
+        {central.data && central.error ? <p role="alert" className="error">Refresh failed: {central.error.message}. Showing the last data that was loaded.</p> : null}
       </Panel>
       <Panel title="Dashboard">
         {!status ? <Waiting /> : (
@@ -56,15 +61,17 @@ export default function SystemStatus() {
         )}
       </Panel>
       {mode === 'testbench' ? (
-        <Panel title="Test overrides in force">
+        <Panel title="Simulated conditions in force">
+          <p className="not-provided">Overrides from the configuration file (BITMESH_OVERRIDES) are not shown: the service does not expose them [OPEN-092].</p>
           {conditions.data ? (
-            overrideLines(conditions.data).length === 0 ? <p>No overrides in force.</p> : (
+            overrideLines(conditions.data).length === 0 ? <p>No condition overrides in force.</p> : (
               <ul>{overrideLines(conditions.data).map((l) => <li key={l}>{l}</li>)}</ul>
             )
           ) : conditions.error ? (
             <p>{conditions.error instanceof ApiError && [401, 403].includes(conditions.error.status)
               ? 'Overrides cannot be read with this token.' : `Overrides cannot be read: ${conditions.error.message}`}</p>
           ) : <p>Loading…</p>}
+          {conditions.data && conditions.error ? <p role="alert" className="error">Refresh failed: {conditions.error.message}. Showing the last data that was loaded.</p> : null}
         </Panel>
       ) : null}
     </section>

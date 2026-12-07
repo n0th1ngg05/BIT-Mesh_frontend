@@ -51,11 +51,13 @@ describe('Security & audit', () => {
     });
     renderSection(<SecurityAudit />);
     const open = await screen.findByRole('group', { name: /review 3/i });
+    const listsBefore = f.mock.calls.filter((c) => String(c[0]).split('?')[0] === '/api/reviews').length;
     await userEvent.type(within(open).getByLabelText(/notes/i), 'checked with both users');
     await userEvent.click(within(open).getByRole('button', { name: 'Approve' }));
     await waitFor(() => expect(decided).toEqual({ action: 'approve', notes: 'checked with both users' }));
-    const calls = f.mock.calls.filter((c) => String(c[0]).startsWith('/api/reviews') && !String(c[0]).includes('decision'));
-    await waitFor(() => expect(calls.length).toBeGreaterThanOrEqual(1));
+    // the queue is read again after the decision: one more list request than before the click
+    const lists = () => f.mock.calls.filter((c) => String(c[0]).split('?')[0] === '/api/reviews').length;
+    await waitFor(() => expect(lists()).toBe(listsBefore + 1));
   });
 
   it("shows central's own reason when the decision is refused with 409", async () => {
@@ -86,5 +88,39 @@ describe('Security & audit', () => {
     const before = f.mock.calls.length;
     await userEvent.click(screen.getByRole('button', { name: /refresh/i }));
     await waitFor(() => expect(f.mock.calls.length).toBeGreaterThan(before));
+  });
+
+  describe('last answer from central while it is unreachable', () => {
+    const down = { status: 503, body: { detail: 'central unreachable' } };
+
+    it('does not say "never" while the central status is still loading', async () => {
+      vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+        const path = String(url).split('?')[0];
+        if (path === '/api/central/status') return new Promise<Response>(() => {}); // never answers
+        return new Response(JSON.stringify(down.body), { status: 503 });
+      }));
+      renderSection(<SecurityAudit />);
+      const banner = await screen.findByText(/central unreachable/i);
+      expect(banner).toHaveTextContent(/loading/i);
+      expect(banner).not.toHaveTextContent(/never/i);
+    });
+
+    it('says "unknown" when the central status cannot be read either', async () => {
+      stubRoutes({ '/api/audit': down, '/api/reviews': down, '/api/central/status': { status: 500, body: { detail: 'boom' } } });
+      renderSection(<SecurityAudit />);
+      const banner = await screen.findByText(/central unreachable/i);
+      await waitFor(() => expect(banner).toHaveTextContent(/unknown/i));
+      expect(banner).not.toHaveTextContent(/never/i);
+    });
+
+    it('reads the central status again on refresh', async () => {
+      const f = stubRoutes({ '/api/audit': down, '/api/reviews': down, '/api/central/status': { body: centralDown } });
+      renderSection(<SecurityAudit />);
+      await screen.findByText(new RegExp(formatTime(centralDown.last_success_ms!)));
+      const statusCalls = () => f.mock.calls.filter((c) => String(c[0]).split('?')[0] === '/api/central/status').length;
+      const before = statusCalls();
+      await userEvent.click(screen.getByRole('button', { name: /refresh/i }));
+      await waitFor(() => expect(statusCalls()).toBe(before + 1));
+    });
   });
 });

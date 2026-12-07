@@ -1,4 +1,5 @@
 import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import SystemStatus from './index';
 import { renderSection, stubRoutes } from '../shared/test-utils';
 import { centralUp, centralDown, conditionsNeutral } from '../shared/fixtures';
@@ -49,7 +50,7 @@ describe('System status', () => {
   it('says no overrides are in force when conditions are neutral', async () => {
     stubRoutes({ '/api/central/status': { body: centralUp }, '/api/testbench/conditions': { body: conditionsNeutral } });
     renderSection(<SystemStatus />);
-    expect(await screen.findByText(/no overrides in force/i)).toBeInTheDocument();
+    expect(await screen.findByText(/no condition overrides in force/i)).toBeInTheDocument();
   });
 
   it('does not ask for testbench conditions in production', async () => {
@@ -63,5 +64,40 @@ describe('System status', () => {
     stubRoutes({ '/api/central/status': { body: centralUp }, '/api/testbench/conditions': { status: 401, body: { code: 2, detail: 'unauthorised' } } });
     renderSection(<SystemStatus />);
     await waitFor(() => expect(screen.getByText(/overrides cannot be read with this token/i)).toBeInTheDocument());
+  });
+
+  it('lists a node that is made reachable while all others are not', async () => {
+    stubRoutes({
+      '/api/central/status': { body: centralUp },
+      '/api/testbench/conditions': { body: { ...conditionsNeutral, central_reachable: { '*': false, '3': true } } },
+    });
+    renderSection(<SystemStatus />);
+    expect(await screen.findByText('All nodes cannot reach central (override)')).toBeInTheDocument();
+    expect(screen.getByText('Node 3 can reach central (override)')).toBeInTheDocument();
+  });
+
+  it('says that configuration-file overrides are not shown, and does not call simulated conditions the whole of them', async () => {
+    stubRoutes({ '/api/central/status': { body: centralUp }, '/api/testbench/conditions': { body: conditionsNeutral } });
+    renderSection(<SystemStatus />);
+    expect(await screen.findByText(/BITMESH_OVERRIDES.*not shown/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /simulated conditions/i })).toBeInTheDocument();
+  });
+
+  it('keeps the last data but shows the error when a refresh fails', async () => {
+    let n = 0;
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      const path = String(url).split('?')[0];
+      if (path === '/api/central/status') {
+        n += 1;
+        if (n === 1) return new Response(JSON.stringify(centralUp), { status: 200 });
+        throw new TypeError('Failed to fetch');
+      }
+      return new Response(JSON.stringify(conditionsNeutral), { status: 200 });
+    }));
+    renderSection(<SystemStatus />);
+    expect(await screen.findByText('Central reachable')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/refresh failed/i);
+    expect(screen.getByText('Central reachable')).toBeInTheDocument(); // last loaded data is still shown, now flagged
   });
 });

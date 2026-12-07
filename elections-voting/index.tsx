@@ -24,7 +24,7 @@ export default function ElectionsVoting() {
               {elections.map((e) => {
                 const pool = pools?.find((p) => p.pool_id === e.pool_id);
                 return (
-                  <tr key={`${e.pool_id}-${e.time_ms}`}>
+                  <tr key={`${e.pool_id}-${e.time_ms}-${e.validators}-${e.relayers}`}>
                     <td><Addr value={e.pool_id} /></td>
                     <td><Time ms={e.time_ms} /></td>
                     <td>{plural(e.validators, 'validator')}</td>
