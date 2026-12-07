@@ -1,9 +1,24 @@
-// Placeholder from task 6 (shell). The real section is task 7/8 and needs the response shapes of docs/reference/dashboard.md [OPEN-082].
+import { useMode } from '../shared/status';
+import { AttackForm } from './AttackForm';
+import { ConditionsForm } from './ConditionsForm';
+import { CreditForm } from './CreditForm';
+import { LoadForm } from './LoadForm';
+import { RunControls } from './RunControls';
+import { TxForm } from './TxForm';
+
+/** Testbench-only controls. The service refuses them in production (403 not_testbench); the page also disables them. */
 export default function Simulation() {
+  const disabled = useMode() !== 'testbench';
   return (
     <section>
       <h1>Simulation</h1>
-      <p>Not built yet.</p>
+      {disabled ? <p className="not-provided">Simulation controls are disabled because the service reports production.</p> : null}
+      <ConditionsForm disabled={disabled} />
+      <TxForm disabled={disabled} />
+      <LoadForm disabled={disabled} />
+      <AttackForm disabled={disabled} />
+      <CreditForm disabled={disabled} />
+      <RunControls disabled={disabled} />
     </section>
   );
 }
