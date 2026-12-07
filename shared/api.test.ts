@@ -35,7 +35,7 @@ describe('api client', () => {
   it('turns an error response into an ApiError carrying status and the service body', async () => {
     const f = fakeFetch(409, { detail: 'review already decided' });
     const api = createApi({ getToken: () => 't', fetchImpl: f as unknown as typeof fetch });
-    const err = await api.post('/api/reviews/7/decision', {}).catch((e) => e);
+    const err = (await api.post('/api/reviews/7/decision', {}).catch((e) => e)) as ApiError;
     expect(err).toBeInstanceOf(ApiError);
     expect(err.status).toBe(409);
     expect(err.message).toContain('review already decided');
@@ -44,7 +44,7 @@ describe('api client', () => {
   it('reports not_testbench cleanly', async () => {
     const f = fakeFetch(403, { detail: 'not_testbench' });
     const api = createApi({ getToken: () => 't', fetchImpl: f as unknown as typeof fetch });
-    const err = await api.get('/api/testbench/conditions').catch((e) => e);
+    const err = (await api.get('/api/testbench/conditions').catch((e) => e)) as ApiError;
     expect(err.status).toBe(403);
     expect(err.code).toBe('not_testbench');
   });
@@ -52,7 +52,7 @@ describe('api client', () => {
   it('reports an unreachable service as status 0', async () => {
     const f = vi.fn(async () => { throw new TypeError('Failed to fetch'); });
     const api = createApi({ getToken: () => 't', fetchImpl: f as unknown as typeof fetch });
-    const err = await api.get('/api/status').catch((e) => e);
+    const err = (await api.get('/api/status').catch((e) => e)) as ApiError;
     expect(err).toBeInstanceOf(ApiError);
     expect(err.status).toBe(0);
   });
